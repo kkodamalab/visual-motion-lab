@@ -127,7 +127,17 @@ export function offline() {
         ]) {
           if (a?.some((r) => Number.isFinite(k ? r[k] : r)))
             plot(figure(label), [
-              { a: k ? a.map((r) => r[k]) : a, label: k || "°", color: c.blue },
+              {
+                a: k ? a.map((r) => r[k]) : a,
+                label: k || "°",
+                color: c.blue,
+                domain:
+                  k === "r"
+                    ? [a[0].lag, a.at(-1).lag]
+                    : k
+                      ? [0, a.at(-1).f]
+                      : [1, a.length],
+              },
             ]);
         }
         if (matrix) {

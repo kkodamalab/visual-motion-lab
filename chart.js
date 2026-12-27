@@ -7,11 +7,22 @@ export function plot(el, lines, split = false) {
   g.fillStyle = "#101923";
   g.fillRect(0, 0, w, h);
   g.font = "17px monospace";
-  lines.forEach(({ a, label, color, axis }, i) => {
+  const shared = !split && lines.length > 1;
+  const bound = shared
+    ? lines.reduce(
+        (m, l) =>
+          l.a.reduce(
+            (v, z) => (Number.isFinite(z) ? Math.max(v, Math.abs(z)) : v),
+            m,
+          ),
+        1,
+      )
+    : 0;
+  lines.forEach(({ a, label, color, axis, domain }, i) => {
     let b = a.filter(Number.isFinite);
     if (!b.length) return;
-    let min = Math.min(...b),
-      max = Math.max(...b),
+    let min = shared ? -bound : Math.min(...b),
+      max = shared ? bound : Math.max(...b),
       range = max - min || 1;
     const dy = split ? 150 * i : 0,
       height = split ? 150 : h;
@@ -22,6 +33,16 @@ export function plot(el, lines, split = false) {
       split ? 12 : 12 + i * 245,
       dy + 21,
     );
+    if (domain) {
+      g.fillStyle = "#a8b8c9";
+      for (let j = 0; j <= 4; j++) {
+        g.fillText(
+          (domain[0] + ((domain[1] - domain[0]) * j) / 4).toFixed(2),
+          12 + 228 * j,
+          h - 5,
+        );
+      }
+    }
     g.beginPath();
     g.lineWidth = 2;
     let move = true;
@@ -61,13 +82,6 @@ export function chart(el, rows) {
       color: [c.blue, c.green, c.purple, "#ffaa44"][i],
     };
   });
-  if (z && !c.separate) {
-    let max = Math.max(
-      1,
-      ...lines.flatMap((l) => l.a.filter(Number.isFinite).map(Math.abs)),
-    );
-    lines.forEach((l) => l.a.push(null, -max, null, max));
-  }
   plot(el, lines, c.separate || !z);
   const g = el.getContext("2d");
   g.fillStyle = "#bcd";

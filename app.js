@@ -155,6 +155,11 @@ function setup() {
         reference =
           c.source === "Simulation" ? dummy(0, c.view === "Side") : p.points;
         base = measure(reference, p.w, p.h, c).raw;
+        if (active) {
+          active.base = base;
+          active.reference = reference;
+          event("auto baseline");
+        }
         $("cal").textContent = "Auto · 1";
       }
     }
@@ -171,6 +176,8 @@ function setup() {
         event("out-of-order");
         return;
       }
+      if (latest.rtt > 100 || latest.jitter > 25 || latest.loss > 0.05)
+        active.networkWarning = true;
       active.poses.push(latest);
       history.push(latest);
       while (history.length > 1 && latest.t - history[0].t > 4) history.shift();

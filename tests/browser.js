@@ -52,6 +52,20 @@ try {
   await p.keyboard.press("Escape");
   assert.match(await p.innerText("#records"), /1 trials/);
   await p.click("#erase");
+  await p.selectOption("#protocol", "Block");
+  await p.fill("#countdown", "1");
+  await p.evaluate(() => {
+    const rest = document.querySelector("#rest");
+    rest.value = 0;
+    rest.dispatchEvent(new Event("change"));
+    for (let i = 0; i < 4; i++)
+      document.querySelector("#list li:last-child button:last-child").click();
+  });
+  await p.click("#start");
+  await p.waitForSelector('#clock:text("…")');
+  await p.waitForSelector('#records:text("2 trials")', { timeout: 30000 });
+  assert.equal(await p.isDisabled("#start"), false);
+  await p.click("#erase");
   await p.goto(url + "?analysis");
   await p.setInputFiles("#load", ["/tmp/save.csv", "/tmp/zip.zip"]);
   await p.waitForSelector("#compare");
