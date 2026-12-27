@@ -1,0 +1,183 @@
+:root {
+  color-scheme: dark;
+  font: 15px/1.5 system-ui;
+  background: #090e14;
+  color: #edf3fa;
+  --accent: #ccf179;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: auto;
+  max-width: 1680px;
+  padding: 0 3% 4rem;
+}
+header,
+label,
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+header {
+  padding: 18px 0;
+  border-bottom: 1px solid #293645;
+  font-weight: bold;
+}
+a,
+summary,
+small,
+b {
+  color: var(--accent);
+  text-decoration: none;
+}
+small {
+  letter-spacing: 0.12em;
+}
+h1 {
+  letter-spacing: -0.04em;
+  font-size: clamp(24px, 3vw, 44px);
+  margin: 20px 0;
+}
+button,
+input,
+select,
+.card,
+details,
+section {
+  background: #141e29;
+  color: inherit;
+  border: 1px solid #304052;
+  border-radius: 9px;
+  font: inherit;
+  padding: 9px;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button:hover,
+.card:hover {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.45;
+}
+input,
+select {
+  max-width: 52%;
+  padding: 6px;
+  background: #222f40;
+}
+input[type="number"] {
+  width: 100px;
+}
+label {
+  margin-top: 8px;
+  font-size: 14px;
+}
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.card {
+  padding: 26px;
+  display: block;
+  font-size: 21px;
+  font-weight: 600;
+}
+.card p,
+p,
+output {
+  font: 14px/1.6 system-ui;
+  color: #b6c6d8;
+  overflow-wrap: anywhere;
+}
+.cards,
+.layout {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+}
+.cards {
+  max-width: 960px;
+  margin: auto;
+}
+.home {
+  max-width: 960px;
+  margin: 9vh auto 2rem;
+}
+.layout {
+  grid-template-columns: 1fr 350px;
+}
+aside {
+  max-height: 82vh;
+  overflow: auto;
+}
+details,
+section {
+  padding: 14px;
+  margin-bottom: 9px;
+}
+canvas,
+video {
+  display: block;
+  width: 100%;
+  background: #05090e;
+  border-radius: 8px;
+}
+#scene {
+  height: 52vh;
+  touch-action: none;
+}
+.full {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  height: 100dvh !important;
+  border-radius: 0;
+}
+#start {
+  background: var(--accent);
+  color: #152007;
+  font-weight: bold;
+}
+#stop {
+  color: #ffb8ae;
+  border-color: #b56969;
+}
+.bar {
+  margin: 10px 0;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #cad9ec;
+}
+#chart {
+  touch-action: none;
+}
+@media (max-width: 850px) {
+  .layout,
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    max-height: none;
+  }
+  #scene {
+    height: 36vh;
+  }
+  .home {
+    margin-top: 2rem;
+  }
+}
+[hidden] {
+  display: none !important;
+}
