@@ -8,7 +8,7 @@
   "scripts": {
     "test": "node tests/core.test.js",
     "build": "esbuild app.js --bundle --minify --outfile=lab.js",
-    "lint": "eslint *.js tests --ignore-pattern lab.js",
+    "lint": "eslint *.js tests --ignore-pattern lab.js --no-warn-ignored",
     "check": "tsc --allowJs --checkJs --strict false --noEmit --skipLibCheck --target esnext --module nodenext motion.js stats.js analysis.js pose.js avatar.js"
   },
   "repository": {
@@ -34,5 +34,8 @@
     "prettier": "^3.10.3",
     "qrcode": "^1.5.4",
     "typescript": "^7.1.2"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0"
   }
 }

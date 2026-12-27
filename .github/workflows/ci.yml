@@ -16,3 +16,4 @@ jobs:
       - run: |
           python3 -m http.server 8111 --bind 127.0.0.1 --directory .. &
           CHROME=$(which google-chrome) node tests/browser.js
+          CHROME=$(which google-chrome) node tests/remote.js

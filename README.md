@@ -1,3 +1,58 @@
+# Visual Motion Lab v2.0.0
+
+[公開アプリ](https://kkodamalab.github.io/visual-motion-lab/) ・ [実験ガイド](docs/experiment-guide-ja.md) ・ [旧版](https://kkodamalab.github.io/visual-motion-lab/classic.html)
+
+![公開アプリのQR（ペアリング用は実験中に生成）](docs/app.png)
+
+視覚刺激と姿勢動揺の関係を調べる研究・教育用デモです。医療機器・診断装置ではありません。Chrome / Edge の現行版を推奨します。Safari・Android Chrome は実機検証が必要です。HTTPS または localhost を使用してください。新画面は日本語／英語切替、旧版は従来の日本語UIです。
+
+## 安全と研究倫理
+
+周囲を片付け、必要に応じて介助者を配置し、めまい・気分不良・ふらつきがあれば即時停止してください。刺激面のタップ、Stop、Esc が使えます。高強度の刺激を避け、全画面表示と操作を事前に確認してください。Sham は実身体と異なる情報を示します。研究計画に応じて倫理審査、同意取得、参加者への説明と事後説明を行ってください。
+
+## 計測の概要
+
+Moving Room Experiment で Simulation または PC / USB を選びます。実カメラでは Camera ON で権限を許可し、機器を選択します。APは側方、MLは正面から全身を撮影し、画像上の鉛直、符号、必要な場合は同一平面上の既知長とピクセル数を設定します。立位計測で3〜10秒の有効標本を平均します。変位は画像右が正、鉛直から右への傾きが正で、符号反転可能です。身長は参考記録のみです。耳・肩・腰・足首の左右中心を用い、側面では信頼度差が0.15を超えると高い側を採用します。体幹中心は肩と腰の中点、体幹角は腰→肩、全身角は足首→耳です。world は骨盤原点の補助情報です。画像変位は COP や COM ではなく、正面撮影の推定奥行きでAP実距離は測りません。
+
+刺激は固定視点の透視投影で、AP正は接近、ML正は右、Vertical正は上、Roll正は時計回りです。距離は仮想単位 vu、回転は度です。正弦波は A sin(2πft+φ)、初期0.2 Hz、振幅1、位相0°。等速は指定速度で端点反転、三角波は周波数指定、Multiは基本波と倍音、Randomはseed付き8成分の合成です。FOVは水平角です。None は非表示、Real は現在姿勢、Delayed は指定時刻以前の直近姿勢、Amplified は基準点からの変位倍率です。Sham は参加者から独立した足首支点の合成姿勢です。同相は刺激正で正の傾き（APでは画面右を前として接近時に前傾）、逆相は負です。正の位相設定は進み、追従時間は遅れです。Yaw は撮影視点からの相対回転で、奥行きは概算です。
+
+## Remote Camera
+
+PCで Remote を選択して一時QRを発行し、同じWi-Fiのスマホで読み取ります。接続先IDの先頭8文字を照合してPCで許可し、スマホで Camera ON。QRの新規接続期限は10分です。切断後に再試行し、期限後は再発行します。PeerJS 公共 PeerServer（0.peerjs.com、[利用案内](https://peerjs.com/peerserver)）は無料の共有サービスで可用性・帯域保証はありません。利用時は提供元の条件と所属機関の通信規程を確認してください。IP、接続ID、接続メタデータと一時キー、SDP、ICE候補を処理し、Google STUN にもIPが伝わります。QRは共有しないでください。暗号化された WebRTC DataChannel で33点・world・品質・解像度・向き・時刻を送ります。映像は送信・保存しません。TURN は未使用です。NAT・端末間隔離・ファイアウォールで接続できない場合はPC/USBに切り替えます。
+
+カメラ使用時のみ jsDelivr の MediaPipe Tasks Vision 1.5.0 と Google Storage の Pose Landmarker モデルを取得します。権限拒否時はサイトのカメラ許可、失敗時はHTTPS・配信先・回線を確認し、軽量版や低い目標FPSを試してください。記録はページのメモリにあり、ダウンロード時だけファイルになります。外部にデータを自動保存しません。
+
+## データと解析規約
+
+ZIP 内の試行別ディレクトリに次の8ファイルを出力します。
+
+|ファイル|内容|
+|---|---|
+|stimulus_timeseries.csv|t 秒、変位 x、velocity、正弦位相、生成・描画呼出時刻、描画間隔 dt|
+|pose_landmarks.csv|frame、t、正規化 points と world のJSON配列|
+|body_sway.csv|代表点と角度、raw、信頼度、時刻、FPS、通信情報|
+|avatar_sway.csv|条件、頭部対足首変位 px、角度 °、適用遅延 ms|
+|synchronized_timeseries.csv|30 Hz、t、x、身体 y、アバター angle、単位、品質、ID、source|
+|trial_summary.csv|身体の基本指標と相互相関|
+|metadata.json|設定、基準、実施順、座標系、版|
+|experiment_events.csv|開始、停止、切断、設定変更、描画異常など|
+
+時刻は epoch ms です。capture はブラウザが新しい映像フレームを処理した時刻でセンサー露光時刻ではありません。inference は推定終了、sent は送信、received はPC受信です。PC送信 a、スマホ受信 b・返信 c、PC受信 d から RTT=(d−a)−(c−b)、offset=((b−a)+(c−d))/2 とし、スマホ時刻から offset を引きます。初回8回、以後3秒ごとに同期し直近12回の最小RTTを採用します。ジッターはRTTの範囲、欠損は番号の飛びからの推定です。RTT 100 ms超または範囲25 ms超では位相に注意してください。
+
+Data Analysis は同期CSV、同期行配列のJSON、ZIPに対応します。200 ms超の間隔や無効値をまたいで線形補間しません。低域通過は一次指数平滑、事後は往復でゼロ位相、端点初期値は端の標本です。高域は低域との差分です。初期OFF、ライブの Filtered 表示は因果的2 Hzです。SDは母標準偏差で平均除去RMSと等しく、RMS は基準姿勢に対する値です。speed は隣接有効標本の絶対差分速度の平均です。
+
+Cxy(τ)=corr(x(t),y(t+τ))。正の lag 秒は y の遅れです。最大値と符号付き最大絶対値を区別し、周期ごとの複数ピークに注意してください。初期探索幅は ±min(2秒,半周期)。FFT は Hann 窓、片側 PSD は単位²/Hz、刺激周波数のゲインは定数項付き正弦・余弦回帰による振幅比です。正の位相差は X の位相から Y を引いた遅れ（度）です。完全な各周期で回帰し円平均とPLVを求めます。PLV は3周期以上、Welch のコヒーレンスは2周期のHann窓、約50%重複、3区間以上で表示します。欠損が残る場合は連続区間を選び直してください。
+
+CRQA は最大600点に区間平均し、その後の標本数で埋込遅延・線長を指定します。固定半径または目標RRに対応する距離分位点を選びます。同距離の点があれば実RRはずれます。RR は再帰点率、DET・LAM は最小長以上の対角線・垂直線上の再帰点割合、Lmean・Lmax は対角線長です。
+
+## 制限と開発
+
+ブラウザ内の試作実装です。実験者別画面・精密3Dモデル・推定Workerは未対応です。グラフ、推定、ZIP生成は主スレッドで実行されます。低速端末では別端末での推定を検討してください。長時間・多数試行はメモリ消費に注意し、保存後に記録をクリアします。同期データには専用のアンチエイリアス処理がありません。周期解析は正弦条件で使用し、比較時は対象・単位・区間を合わせてください。位相の条件別集計は算術平均なので折り返し付近では個別データを確認してください。
+
+Node.js 24 で npm ci、npm run lint、npm run check（数値処理・姿勢モジュール）、npm test、npm run build を実行します。Pagesはmain直下の生成済み lab.js を配信します。リポジトリ直下から python3 -m http.server 8111 --directory .. を実行し、別端末で node tests/browser.js、node tests/remote.js を実行します。CHROME で実行ファイルを指定できます。remote はカメラ・モデル・通信をモック化します。REAL_RTC=1 は模擬シグナリングと実DataChannelを使用します。tests/camera.js は仮想カメラとオンラインモデル、tests/perf.js は300秒の合成記録用です。
+
+---
+
 # Visual Motion Lab v1
 
 **公開アプリ：[Visual Motion Lab](https://kkodamalab.github.io/visual-motion-lab/)**
@@ -10,7 +65,7 @@ GitHub Pagesは公開リポジトリのmainブランチ直下から配信しま�
 
 ## 起動方法
 
-1. `index.html` をChromeまたはEdgeで開きます（ダブルクリック、またはブラウザにドラッグ）。
+1. `classic.html` をChromeまたはEdgeで開きます（ダブルクリック、またはブラウザにドラッグ）。
 2. 初回表示の注意事項を確認します。
 3. Presetを選び、必要なら設定を調整します。
 4. **FULLSCREEN → START → Hide controls** で提示します。カウントダウンは初期状態でONです。
